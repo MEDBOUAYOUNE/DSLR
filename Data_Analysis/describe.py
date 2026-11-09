@@ -8,9 +8,11 @@ def load_dataset(path: str) -> pd.DataFrame:
     assert path.endswith("csv"), "Path should be .csv"
     try:
         df = pd.read_csv(path)
-        print(df['Arithmancy'].mean())
-        print("(------)")
-        print(cloned_mean(df['Arithmancy']))
+        print(df.std())
+        # df = pd.Series([], dtype=float)
+        # print(df.mean)
+        print(cloned_mean(df))
+        # print(cloned_mean(df['Arithmancy']))
         # print(cloned_count(df["Charms"]))
     except FileNotFoundError:
         print("File Not Found")
