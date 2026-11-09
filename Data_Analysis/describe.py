@@ -1,5 +1,6 @@
 import pandas as pd
 from count import cloned_count
+from mean import cloned_mean
 def load_dataset(path: str) -> pd.DataFrame:
     """
     """
@@ -7,9 +8,10 @@ def load_dataset(path: str) -> pd.DataFrame:
     assert path.endswith("csv"), "Path should be .csv"
     try:
         df = pd.read_csv(path)
-        print(df.head())
+        print(df['Arithmancy'].mean())
         print("(------)")
-        print(cloned_count(df["Charms"]))
+        print(cloned_mean(df['Arithmancy']))
+        # print(cloned_count(df["Charms"]))
     except FileNotFoundError:
         print("File Not Found")
 
