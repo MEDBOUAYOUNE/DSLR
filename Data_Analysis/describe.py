@@ -1,6 +1,9 @@
 import pandas as pd
 from count import cloned_count
 from mean import cloned_mean
+from std import cloned_std
+from min import cloned_min
+from max import cloned_max
 def load_dataset(path: str) -> pd.DataFrame:
     """
     """
@@ -8,10 +11,10 @@ def load_dataset(path: str) -> pd.DataFrame:
     assert path.endswith("csv"), "Path should be .csv"
     try:
         df = pd.read_csv(path)
-        print(df.std())
+        print(cloned_max(df))
         # df = pd.Series([], dtype=float)
-        # print(df.mean)
-        print(cloned_mean(df))
+        print(df.max())
+        # print(cloned_mean(df))
         # print(cloned_mean(df['Arithmancy']))
         # print(cloned_count(df["Charms"]))
     except FileNotFoundError:
