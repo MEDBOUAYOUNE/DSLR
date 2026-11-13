@@ -1,13 +1,9 @@
 import numpy as np
 import pandas as pd
 from pandas.api.types import is_complex_dtype, is_numeric_dtype
+from mean import _check_args
+from variance import _var_of_columns
 
-try:
-    from .mean import _check_args
-    from .variance import _var_of_columns
-except ImportError:
-    from mean import _check_args
-    from Data_Analysis.variance import _var_of_columns
 
 
 def _is_std_numeric(dtype) -> bool:

@@ -4,6 +4,7 @@ from pandas.api.types import is_complex_dtype, is_numeric_dtype
 from mean import _check_args, _mean_of_columns
 
 
+
 def _is_var_numeric(dtype) -> bool:
     return is_numeric_dtype(dtype) and not is_complex_dtype(dtype)
 

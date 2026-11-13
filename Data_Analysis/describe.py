@@ -2,35 +2,13 @@ import sys
 
 import pandas as pd
 from pandas.api.types import is_bool_dtype, is_numeric_dtype
-
-try:
-    from .count import cloned_count
-except ImportError:
-    from count import cloned_count
-try:
-    from .mean import cloned_mean
-except ImportError:
-    from mean import cloned_mean
-try:
-    from .std import cloned_std
-except ImportError:
-    from std import cloned_std
-try:
-    from .variance import cloned_var
-except ImportError:
-    from Data_Analysis.variance import cloned_var
-try:
-    from .min import cloned_min
-except ImportError:
-    from min import cloned_min
-try:
-    from .max import cloned_max
-except ImportError:
-    from max import cloned_max
-try:
-    from .quantile import cloned_quantile
-except ImportError:
-    from quantile import cloned_quantile
+from count import cloned_count
+from mean import cloned_mean
+from std import cloned_std
+from variance import cloned_var
+from min import cloned_min
+from max import cloned_max
+from quantile import cloned_quantile
 
 
 def load_dataset(path: str) -> pd.DataFrame:

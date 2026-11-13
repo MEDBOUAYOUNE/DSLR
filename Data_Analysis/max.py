@@ -1,11 +1,7 @@
 import numpy as np
 import pandas as pd
 from pandas.api.types import is_bool_dtype, is_complex_dtype, is_numeric_dtype
-
-try:
-    from .mean import _check_args
-except ImportError:
-    from mean import _check_args
+from mean import _check_args
 
 
 def _is_max_numeric(dtype) -> bool:
