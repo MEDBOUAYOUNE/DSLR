@@ -20,9 +20,9 @@ def load_dataset(path: str) -> pd.DataFrame:
 
 def cloned_describe(df: pd.DataFrame) -> pd.DataFrame:
     """Summary statistics of the numeric columns, like DataFrame.describe()
-    plus a variance row.
+    plus variance, range and IQR rows.
 
-    Rows: count, mean, std, var, min, 25%, 50%, 75%, max.
+    Rows: count, mean, std, var, min, 25%, 50%, 75%, max, range, IQR.
     """
     keep = [c for c in df.columns
             if is_numeric_dtype(df[c]) and not is_bool_dtype(df[c])]
@@ -41,13 +41,16 @@ def cloned_describe(df: pd.DataFrame) -> pd.DataFrame:
         "50%": quartiles.loc[0.5],
         "75%": quartiles.loc[0.75],
         "max": cloned_max(df),
-    }).T
-    return result.astype(float)
+    })
+    result["range"] = result["max"] - result["min"]
+    result["IQR"] = result["75%"] - result["25%"]
+    return result.T.astype(float)
 
 
 if __name__ == "__main__":
     path = sys.argv[1] if len(sys.argv) > 1 else "../DATA/dataset_train.csv"
     try:
-        print(cloned_describe(load_dataset(path)))
+        data = load_dataset(path)
+        print(cloned_describe(data))
     except FileNotFoundError:
         print("File Not Found")
