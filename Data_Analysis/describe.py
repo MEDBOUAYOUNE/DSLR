@@ -1,26 +1,51 @@
+import sys
+
 import pandas as pd
+from pandas.api.types import is_bool_dtype, is_numeric_dtype
+
 from count import cloned_count
 from mean import cloned_mean
 from std import cloned_std
 from min import cloned_min
 from max import cloned_max
+from quantile import cloned_quantile
+
+
 def load_dataset(path: str) -> pd.DataFrame:
-    """
-    """
+    """Load a CSV file into a DataFrame."""
     assert isinstance(path, str), "Path should be str"
     assert path.endswith("csv"), "Path should be .csv"
-    try:
-        df = pd.read_csv(path)
-        print(cloned_max(df))
-        # df = pd.Series([], dtype=float)
-        print(df.max())
-        # print(cloned_mean(df))
-        # print(cloned_mean(df['Arithmancy']))
-        # print(cloned_count(df["Charms"]))
-    except FileNotFoundError:
-        print("File Not Found")
+    return pd.read_csv(path)
+
+
+def cloned_describe(df: pd.DataFrame) -> pd.DataFrame:
+    """Summary statistics of the numeric columns, like DataFrame.describe().
+
+    Rows: count, mean, std, min, 25%, 50%, 75%, max.
+    """
+    keep = [c for c in df.columns
+            if is_numeric_dtype(df[c]) and not is_bool_dtype(df[c])]
+    if not keep:
+        raise ValueError("Cannot describe a DataFrame without numeric columns")
+    df = df[keep]
+
+    quartiles = cloned_quantile(df, [0.25, 0.5, 0.75])
+    result = pd.DataFrame({
+        "count": cloned_count(df).astype(float),
+        "mean": cloned_mean(df),
+        "std": cloned_std(df),
+        "min": cloned_min(df),
+        "25%": quartiles.loc[0.25],
+        "50%": quartiles.loc[0.5],
+        "75%": quartiles.loc[0.75],
+        "max": cloned_max(df),
+    }).T
+    return result.astype(float)
 
 
 if __name__ == "__main__":
-    load_dataset("../dataset_test.csv")
-   
+    path = sys.argv[1] if len(sys.argv) > 1 else "../DATA/dataset_train.csv"
+    try:
+        print(cloned_describe(load_dataset(path)))
+    except FileNotFoundError:
+        print("File Not Found")
