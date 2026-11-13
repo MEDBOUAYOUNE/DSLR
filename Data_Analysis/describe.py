@@ -23,7 +23,11 @@ def cloned_describe(df: pd.DataFrame) -> pd.DataFrame:
     plus variance, range and IQR rows.
 
     Rows: count, mean, std, var, min, 25%, 50%, 75%, max, range, IQR.
+    A Series gives a Series with those labels (like Series.describe()).
     """
+    if isinstance(df, pd.Series):
+        name = df.name if df.name is not None else 0
+        return cloned_describe(df.to_frame(name))[name]
     keep = [c for c in df.columns
             if is_numeric_dtype(df[c]) and not is_bool_dtype(df[c])]
     if not keep:
@@ -49,8 +53,10 @@ def cloned_describe(df: pd.DataFrame) -> pd.DataFrame:
 
 if __name__ == "__main__":
     path = sys.argv[1] if len(sys.argv) > 1 else "../DATA/dataset_train.csv"
+    pd.options.display.float_format = "{:.6f}".format
     try:
         data = load_dataset(path)
-        print(cloned_describe(data))
+        print(cloned_describe())
+        # print(data.describe())
     except FileNotFoundError:
         print("File Not Found")
