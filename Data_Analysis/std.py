@@ -2,7 +2,12 @@ import numpy as np
 import pandas as pd
 from pandas.api.types import is_complex_dtype, is_numeric_dtype
 
-from mean import _check_args, _mean_of_columns
+try:
+    from .mean import _check_args
+    from .variance import _var_of_columns
+except ImportError:
+    from mean import _check_args
+    from Data_Analysis.variance import _var_of_columns
 
 
 def _is_std_numeric(dtype) -> bool:
@@ -11,24 +16,9 @@ def _is_std_numeric(dtype) -> bool:
 
 def _std_of_columns(values: np.ndarray, axis: int, skipna: bool,
                     ddof: int) -> np.ndarray:
-    """Standard deviation of a 2D array along axis, without numpy warnings.
-
-    Divides by (n - ddof). Slices with n - ddof <= 0 (all-NaN, empty, or too
-    short) give NaN. With skipna=False, any NaN gives NaN.
-    """
-    valid = ~np.isnan(values)
-    mean = np.expand_dims(_mean_of_columns(values, axis, skipna), axis)
-    with np.errstate(invalid="ignore", divide="ignore"):
-        squared = (values - mean) ** 2
-    if skipna:
-        squared = np.where(valid, squared, 0)
-        count = valid.sum(axis=axis)
-    else:
-        count = np.full(squared.shape[1 - axis], values.shape[axis])
-    denom = count - ddof
-    with np.errstate(invalid="ignore", divide="ignore"):
-        variance = squared.sum(axis=axis) / np.where(denom > 0, denom, np.nan)
-        return np.sqrt(variance)
+    """Standard deviation of a 2D array along axis (square root of the variance)."""
+    with np.errstate(invalid="ignore"):
+        return np.sqrt(_var_of_columns(values, axis, skipna, ddof))
 
 
 def cloned_std(

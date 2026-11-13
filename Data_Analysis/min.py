@@ -2,7 +2,10 @@ import numpy as np
 import pandas as pd
 from pandas.api.types import is_bool_dtype, is_complex_dtype, is_numeric_dtype
 
-from mean import _check_args
+try:
+    from .mean import _check_args
+except ImportError:
+    from mean import _check_args
 
 
 def _is_min_numeric(dtype) -> bool:
