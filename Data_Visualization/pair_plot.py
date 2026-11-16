@@ -43,22 +43,18 @@ def plot_pair_manual(df: pd.DataFrame):
     """
     courses = list(df.loc[:, 'Arithmancy':'Flying'].columns)
     n = len(courses)
-
     fig, axes = plt.subplots(n, n, figsize=(2 * n, 2 * n))
     for i, y in enumerate(courses):
         for j, x in enumerate(courses):
             ax = axes[i, j]
-
             for house, group in df.groupby('Hogwarts House'):
                 color = HOUSE_COLORS.get(house)
                 if i == j:
                     ax.hist(group[x].dropna(), bins=15, alpha=0.5, color=color)
                 else:
                     ax.scatter(group[x], group[y], s=1, alpha=0.4, color=color)
-
             ax.set_xticks([])
             ax.set_yticks([])
-
             if i == n - 1:
                 ax.set_xlabel(x, fontsize=7, rotation=45, ha='right')
             if j == 0:
@@ -68,7 +64,6 @@ def plot_pair_manual(df: pd.DataFrame):
                           label=house)
                for house, color in HOUSE_COLORS.items()]
     fig.legend(handles=handles, loc='center right', title='Hogwarts House')
-
     fig.suptitle('Pair plot')
     fig.tight_layout()
     plt.show()
