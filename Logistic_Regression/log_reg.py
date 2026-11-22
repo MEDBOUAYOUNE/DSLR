@@ -67,28 +67,6 @@ class Logistic_Regression:
         """
         z = self.Calc_prediction(intercept, slope, X)
         return 1 / (1 + np.exp(-z))
-
-    def Calc_errors(self,
-            intercept: float,
-            slope: np.ndarray,
-            X: np.ndarray,
-            y: np.ndarray) ->float:
-        """Compute the mean binary cross-entropy (log loss).
-
-        loss = -mean(y * log(p) + (1 - y) * log(1 - p))
-
-        Args:
-            intercept: Bias term.
-            slope: Weights vector of shape (n_features,).
-            X: Samples matrix of shape (n_samples, n_features).
-            y: True binary labels (0 or 1) of shape (n_samples,).
-
-        Returns:
-            The average log loss over all samples.
-        """
-        eps = 1e-15
-        _pred = np.clip(self.Calc_sgmoid(intercept, slope, X), eps, 1 - eps)
-        return -np.mean((y * np.log(_pred)) + ((1 - y) * np.log(1 - _pred)))
     
     def Calc_gradients(self,
             intercept: float,
@@ -137,14 +115,12 @@ class Logistic_Regression:
         """
         slope = np.zeros(X.shape[1])
         intercept = 0.0
-        self.losses = []
         step = {"gd": self._gd_epoch,
                 "sgd": self._sgd_epoch,
                 "mbgd": self._mbgd_epoch}[self.gd_algo]
         self._rng = np.random.default_rng(self.random_state)
         for _ in range(self.iterations):
             slope, intercept = step(intercept, slope, X, Y)
-            self.losses.append(self.Calc_errors(intercept, slope, X, Y))
         return slope, intercept
 
     def _gd_epoch(self, intercept, slope, X, Y):

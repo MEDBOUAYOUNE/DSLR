@@ -10,7 +10,7 @@ if __name__ == "__main__":
         target = df['Hogwarts House']
         features = df.loc[:, "Arithmancy":"Flying"].drop(columns=['Defense Against the Dark Arts'])
 
-        model = Logistic_Regression(gd_algo="mbgd")
+        model = Logistic_Regression()
         model.fit(features, target)
         model.save("weights.json")
     
