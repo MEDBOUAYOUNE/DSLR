@@ -5,29 +5,37 @@ import pandas as pd
 class Logistic_Regression:
     """ Logistic Rgression (Same behivour of LR in SkLearn without Regularization) """
 
-    ALGOS = ("gd", "sgd")
+    ALGOS = ("gd", "sgd", "mbgd")
 
     def __init__(self, lr: float =0.1,
             iterations: int = 1000,
             gd_algo: str = "gd",
-            random_state: int = 42):
+            random_state: int = 42,
+            batch_size: int = 32):
         """Initialize the model hyper-parameters.
 
         Args:
             lr: Learning rate used by gradient descent.
             iterations: Number of epochs (full passes over the data).
-            gd_algo: "gd" (batch: one update per epoch) or
-                "sgd" (stochastic: one update per sample, shuffled each epoch).
-            random_state: Seed for the SGD shuffling (None = random).
+            gd_algo: "gd" (batch: one update per epoch),
+                "sgd" (stochastic: one update per sample, shuffled each epoch)
+                or "mbgd" (mini-batch: one update per chunk of batch_size
+                samples, shuffled each epoch).
+            random_state: Seed for the shuffling (None = random).
+            batch_size: Chunk size for "mbgd" (ignored by "gd" and "sgd").
         """
         gd_algo = gd_algo.lower()
         if gd_algo not in self.ALGOS:
             raise ValueError(
                 f"gd_algo must be one of {self.ALGOS}, got '{gd_algo}'")
+        if not isinstance(batch_size, int) or batch_size < 1:
+            raise ValueError(
+                f"batch_size must be a positive integer, got {batch_size!r}")
         self.lr = lr
         self.iterations = iterations
         self.gd_algo = gd_algo
         self.random_state = random_state
+        self.batch_size = batch_size
 
     def Calc_prediction(self, intercept: float,
             slope: np.ndarray,
@@ -130,7 +138,9 @@ class Logistic_Regression:
         slope = np.zeros(X.shape[1])
         intercept = 0.0
         self.losses = []
-        step = self._sgd_epoch if self.gd_algo == "sgd" else self._gd_epoch
+        step = {"gd": self._gd_epoch,
+                "sgd": self._sgd_epoch,
+                "mbgd": self._mbgd_epoch}[self.gd_algo]
         self._rng = np.random.default_rng(self.random_state)
         for _ in range(self.iterations):
             slope, intercept = step(intercept, slope, X, Y)
@@ -148,6 +158,17 @@ class Logistic_Regression:
         for i in self._rng.permutation(X.shape[0]):
             d_slope, d_intercept = self.Calc_gradients(
                 intercept, slope, X[i:i + 1], Y[i:i + 1])
+            slope = slope - self.lr * d_slope
+            intercept = intercept - self.lr * d_intercept
+        return slope, intercept
+
+    def _mbgd_epoch(self, intercept, slope, X, Y):
+        """Mini-batch GD: shuffle, then ONE update per chunk of batch_size."""
+        idx = self._rng.permutation(X.shape[0])
+        for start in range(0, len(idx), self.batch_size):
+            batch = idx[start:start + self.batch_size]
+            d_slope, d_intercept = self.Calc_gradients(
+                intercept, slope, X[batch], Y[batch])
             slope = slope - self.lr * d_slope
             intercept = intercept - self.lr * d_intercept
         return slope, intercept
