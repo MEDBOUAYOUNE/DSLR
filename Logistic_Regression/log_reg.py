@@ -5,16 +5,29 @@ import pandas as pd
 class Logistic_Regression:
     """ Logistic Rgression (Same behivour of LR in SkLearn without Regularization) """
 
+    ALGOS = ("gd", "sgd")
+
     def __init__(self, lr: float =0.1,
-            iterations: int = 1000):
+            iterations: int = 1000,
+            gd_algo: str = "gd",
+            random_state: int = 42):
         """Initialize the model hyper-parameters.
 
         Args:
             lr: Learning rate used by gradient descent.
-            iterations: Number of gradient descent iterations.
+            iterations: Number of epochs (full passes over the data).
+            gd_algo: "gd" (batch: one update per epoch) or
+                "sgd" (stochastic: one update per sample, shuffled each epoch).
+            random_state: Seed for the SGD shuffling (None = random).
         """
+        gd_algo = gd_algo.lower()
+        if gd_algo not in self.ALGOS:
+            raise ValueError(
+                f"gd_algo must be one of {self.ALGOS}, got '{gd_algo}'")
         self.lr = lr
         self.iterations = iterations
+        self.gd_algo = gd_algo
+        self.random_state = random_state
 
     def Calc_prediction(self, intercept: float,
             slope: np.ndarray,
@@ -109,7 +122,7 @@ class Logistic_Regression:
         return np.nan_to_num((X - self.mean) / self.std)
 
     def train(self, X: np.ndarray, Y: np.ndarray) -> tuple[np.ndarray, float]:
-        """Gradient descent for ONE binary problem on already-scaled X.
+        """Fit ONE binary problem on already-scaled X with the chosen algo.
 
         Returns:
             (slope, intercept) of the fitted binary classifier.
@@ -117,11 +130,26 @@ class Logistic_Regression:
         slope = np.zeros(X.shape[1])
         intercept = 0.0
         self.losses = []
+        step = self._sgd_epoch if self.gd_algo == "sgd" else self._gd_epoch
+        self._rng = np.random.default_rng(self.random_state)
         for _ in range(self.iterations):
-            d_slope, d_intercept = self.Calc_gradients(intercept, slope, X, Y)
+            slope, intercept = step(intercept, slope, X, Y)
+            self.losses.append(self.Calc_errors(intercept, slope, X, Y))
+        return slope, intercept
+
+    def _gd_epoch(self, intercept, slope, X, Y):
+        """Batch GD: ONE update using the gradient of the whole dataset."""
+        d_slope, d_intercept = self.Calc_gradients(intercept, slope, X, Y)
+        return (slope - self.lr * d_slope,
+                intercept - self.lr * d_intercept)
+
+    def _sgd_epoch(self, intercept, slope, X, Y):
+        """SGD: shuffle, then ONE update per sample (n updates per epoch)."""
+        for i in self._rng.permutation(X.shape[0]):
+            d_slope, d_intercept = self.Calc_gradients(
+                intercept, slope, X[i:i + 1], Y[i:i + 1])
             slope = slope - self.lr * d_slope
             intercept = intercept - self.lr * d_intercept
-            self.losses.append(self.Calc_errors(intercept, slope, X, Y))
         return slope, intercept
 
     def fit(self, X, y):
