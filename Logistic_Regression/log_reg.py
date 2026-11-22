@@ -197,3 +197,8 @@ class Logistic_Regression:
                              self.weights[c]["slope"], X)
             for c in self.classes])
         return np.array(self.classes)[np.argmax(probs, axis=1)]
+
+    def accuracy(self, X, y) -> float:
+        """Accuracy of the model"""
+        return float(np.mean(self.predict(X) == np.asarray(y)))
+
