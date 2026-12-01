@@ -11,8 +11,11 @@ if __name__ == "__main__":
         features = df.loc[:, "Arithmancy":"Flying"].drop(columns=['Defense Against the Dark Arts'])
 
         model = Logistic_Regression().load("weights.json")
-        out = pd.DataFrame({"Index": range(len(df)), "Hogwarts House": model.predict(features)})
+        target = model.predict(features)
+        out = pd.DataFrame({"Index": range(len(df)), "Hogwarts House": target})
         out.to_csv("../DATA/houses.csv", index=False)
+        print(model.accuracy(features, target))
+        print(model.precision(features, target))
 
     except Exception as e:
         print(f"Error : {e}")

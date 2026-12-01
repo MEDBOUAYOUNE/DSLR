@@ -149,7 +149,9 @@ class Logistic_Regression:
             intercept = intercept - self.lr * d_intercept
         return slope, intercept
 
-    def fit(self, X, y):
+    def fit(self,
+            X : pd.DataFrame,
+            y: pd.DataFrame):
         """One-vs-all training: one (slope, intercept) per class (house).
 
         Results are stored in self.weights = {class: {"slope", "intercept"}}.
@@ -200,5 +202,19 @@ class Logistic_Regression:
 
     def accuracy(self, X, y) -> float:
         """Accuracy of the model"""
-        return float(np.mean(self.predict(X) == np.asarray(y)))
+        # print(f" Accuracy : {self.predict(X) } | Y: {np.asarray(y)}")
+        return f"{float(np.mean(self.predict(X) == np.asarray(y))) * 100} %"
 
+
+    def precision(self, X, y) -> dict:
+        """Precision = TP / (TP + FP), computed per house.
+        """
+        pred = self.predict(X)
+        y = np.asarray(y)
+        result = {}
+        for cls in self.classes:
+            predicted_cls = pred == cls
+            tp = np.sum(predicted_cls & (y == cls))
+            n_pred = np.sum(predicted_cls)          # TP + FP
+            result[cls] = float(tp / n_pred) * 100 if n_pred else 0.0
+        return result
