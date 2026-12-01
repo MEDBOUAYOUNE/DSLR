@@ -3,7 +3,7 @@ import sys
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
-from Helpers import load_dataset
+from Helpers.load_dataset import load_dataset
 
 HOUSE_COLORS = {
     'Gryffindor': 'tab:red',
