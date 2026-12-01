@@ -2,7 +2,7 @@ import sys
 
 import pandas as pd
 import matplotlib.pyplot as plt
-from load_dataset import load_dataset
+from Helpers.load_dataset import load_dataset
 
 
 def plot_hist(df: pd.DataFrame):

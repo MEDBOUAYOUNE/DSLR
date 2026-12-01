@@ -1,7 +1,7 @@
 import sys
 import pandas as pd
 import matplotlib.pyplot as plt
-from load_dataset import load_dataset
+from Helpers import load_dataset
 
 HOUSE_COLORS = {
     'Gryffindor': 'tab:red',
