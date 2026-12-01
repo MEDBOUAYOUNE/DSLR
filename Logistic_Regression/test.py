@@ -1,5 +1,5 @@
 from logreg_train import Logistic_Regression
-from load_data import load_dataset
+from Helpers import load_dataset
 import numpy as np
 
 

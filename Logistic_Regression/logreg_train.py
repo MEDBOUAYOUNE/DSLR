@@ -1,6 +1,6 @@
 import sys
 from log_reg import Logistic_Regression
-from load_data import load_dataset
+from Helpers import load_dataset
 
 if __name__ == "__main__":
     path = sys.argv[1] if len(sys.argv) > 1 else "../DATA/dataset_train.csv"

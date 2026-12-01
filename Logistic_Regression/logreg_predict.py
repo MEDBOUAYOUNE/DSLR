@@ -1,7 +1,7 @@
 import sys
 import pandas as pd
 from logreg_train import Logistic_Regression
-from load_data import load_dataset
+from Helpers import load_dataset
 
 
 if __name__ == "__main__":
